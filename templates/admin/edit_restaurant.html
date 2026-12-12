@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ restaurant['name'] }} — FoodieGo Admin{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card wide hover-lift">
+    <h1>Edit Restaurant</h1>
+    <form method="POST" action="{{ url_for('edit_restaurant', restaurant_id=restaurant['id']) }}" enctype="multipart/form-data" class="form-grid">
+      <div class="form-group">
+        <label for="name">Restaurant Name *</label>
+        <input type="text" id="name" name="name" value="{{ restaurant['name'] }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="cuisine">Cuisine Type *</label>
+        <input type="text" id="cuisine" name="cuisine" value="{{ restaurant['cuisine'] }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="delivery_time">Estimated Delivery Time</label>
+        <input type="text" id="delivery_time" name="delivery_time" value="{{ restaurant['delivery_time'] }}" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea id="description" name="description" rows="3" required>{{ restaurant['description'] }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="image_file">Replace Banner Image (Optional)</label>
+        <input type="file" id="image_file" name="image_file" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label for="image_url">Image URL / Path</label>
+        <input type="text" id="image_url" name="image_url" value="{{ restaurant['image_url'] }}" />
+      </div>
+
+      <div class="form-group checkbox-row">
+        <input type="checkbox" id="is_open" name="is_open" value="1" {% if restaurant['is_open'] %}checked{% endif %} />
+        <label for="is_open">Restaurant is currently Open</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update Restaurant</button>
+        <a href="{{ url_for('admin_restaurants') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

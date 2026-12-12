@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Restaurants — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>All Partner Restaurants</h1>
+    <p class="muted">Choose a restaurant to explore its full menu and place a COD order.</p>
+  </div>
+</section>
+
+<div class="filter-bar">
+  <a
+    href="{{ url_for('customer_restaurants', cuisine='All') }}"
+    class="filter-chip {% if selected_cuisine == 'All' %}active{% endif %}"
+  >
+    All Cuisines
+  </a>
+  {% for c in cuisines %}
+    <a
+      href="{{ url_for('customer_restaurants', cuisine=c) }}"
+      class="filter-chip {% if selected_cuisine == c %}active{% endif %}"
+    >
+      {{ c }}
+    </a>
+  {% endfor %}
+</div>
+
+{% if restaurants %}
+  <div class="card-grid restaurant-grid">
+    {% for r in restaurants %}
+      <article class="card restaurant-card hover-lift {% if not r['is_open'] %}is-closed{% endif %}">
+        <div class="card-img-wrap">
+          <img
+            src="{{ r['image_url'] }}"
+            alt="{{ r['name'] }}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/600x400/ff6b35/ffffff?text={{ r['name']|urlencode }}'"
+          />
+          <span class="rating-badge">★ {{ "%.1f"|format(r['rating']) }}</span>
+          {% if not r['is_open'] %}
+            <span class="closed-overlay">Closed</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <h3>{{ r['name'] }}</h3>
+            <span class="time-chip">{{ r['delivery_time'] }}</span>
+          </div>
+          <p class="cuisine-label">{{ r['cuisine'] }}</p>
+          <p class="muted small card-desc">{{ r['description'] }}</p>
+          <a href="{{ url_for('restaurant_menu', restaurant_id=r['id']) }}" class="btn btn-primary btn-block">
+            Open Menu
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h3>No restaurants found for "{{ selected_cuisine }}"</h3>
+    <a href="{{ url_for('customer_restaurants') }}" class="btn btn-primary">Show All Restaurants</a>
+  </div>
+{% endif %}
+{% endblock %}

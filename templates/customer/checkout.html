@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Checkout (COD) — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Cash on Delivery Checkout</h1>
+    <p class="muted">Confirm your delivery address and phone number to dispatch your order.</p>
+  </div>
+</section>
+
+<div class="two-col-layout">
+  <div class="form-card hover-lift">
+    <h2>Delivery Details</h2>
+    <form method="POST" action="{{ url_for('checkout') }}" class="form-grid">
+      <div class="form-group">
+        <label for="phone">Contact Phone Number *</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          value="{{ phone }}"
+          placeholder="e.g., 9876543210"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="delivery_address">Complete Delivery Address *</label>
+        <textarea
+          id="delivery_address"
+          name="delivery_address"
+          rows="3"
+          placeholder="Flat/House No., Building, Street, Landmark, City"
+          required
+        >{{ address }}</textarea>
+      </div>
+
+      <div class="cod-banner">
+        <span class="cod-icon">💵</span>
+        <div>
+          <strong>Payment Method: Cash on Delivery (COD)</strong>
+          <p class="muted small">Pay ₹{{ "%.2f"|format(grand_total) }} in cash when our delivery rider arrives.</p>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        Place Order (₹{{ "%.2f"|format(grand_total) }})
+      </button>
+    </form>
+  </div>
+
+  <aside class="summary-card hover-lift">
+    <h2>Order Items ({{ items|length }})</h2>
+    <p class="muted small">From <strong>{{ items[0]['restaurant_name'] }}</strong></p>
+
+    <div class="mini-item-list">
+      {% for item in items %}
+        <div class="mini-item-row">
+          <img
+            src="{{ item['image_url'] }}"
+            alt="{{ item['name'] }}"
+            class="mini-thumb"
+            onerror="this.src='https://placehold.co/80x80/ff6b35/ffffff?text=Food'"
+          />
+          <div class="mini-item-info">
+            <strong>{{ item['name'] }}</strong>
+            <span class="muted small">Qty: {{ item['quantity'] }} × ₹{{ "%.2f"|format(item['price']) }}</span>
+          </div>
+          <span>₹{{ "%.2f"|format(item['price'] * item['quantity']) }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <hr />
+    <div class="summary-line">
+      <span>Subtotal</span>
+      <span>₹{{ "%.2f"|format(subtotal) }}</span>
+    </div>
+    <div class="summary-line">
+      <span>Delivery Fee</span>
+      <span>₹{{ "%.2f"|format(delivery_fee) }}</span>
+    </div>
+    <div class="summary-line total">
+      <span>Grand Total</span>
+      <span>₹{{ "%.2f"|format(grand_total) }}</span>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Add Food Item — FoodieGo Admin{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card wide hover-lift">
+    <h1>Add New Food Item</h1>
+    <form method="POST" action="{{ url_for('add_food') }}" enctype="multipart/form-data" class="form-grid">
+      <div class="form-group">
+        <label for="restaurant_id">Restaurant *</label>
+        <select id="restaurant_id" name="restaurant_id" required>
+          <option value="">-- Select Restaurant --</option>
+          {% for r in restaurants %}
+            <option value="{{ r['id'] }}">{{ r['name'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Dish Name *</label>
+        <input type="text" id="name" name="name" placeholder="e.g., Butter Chicken Bowl" required />
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" value="Mains" placeholder="e.g., Biryani, Pizza, Desserts" />
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price (₹) *</label>
+        <input type="number" id="price" name="price" step="0.01" min="1" placeholder="250.00" required />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea id="description" name="description" rows="3" placeholder="Ingredients, portion size, flavor notes" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="image_file">Upload Exact Food Photo</label>
+        <input type="file" id="image_file" name="image_file" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label for="image_url">Or Food Image URL / Static Path</label>
+        <input type="text" id="image_url" name="image_url" placeholder="/static/images/foods/chicken-biryani.jpg" />
+      </div>
+
+      <div class="form-group checkbox-row">
+        <input type="checkbox" id="is_veg" name="is_veg" value="1" checked />
+        <label for="is_veg">Vegetarian Dish</label>
+      </div>
+
+      <div class="form-group checkbox-row">
+        <input type="checkbox" id="is_available" name="is_available" value="1" checked />
+        <label for="is_available">Available for Order</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add Food Item</button>
+        <a href="{{ url_for('admin_foods') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

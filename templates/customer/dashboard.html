@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+  <div class="hero-text">
+    <span class="pill-tag">Fast COD Delivery</span>
+    <h1>Craving something hot &amp; delicious?</h1>
+    <p>Explore top-rated local kitchens, add your favorite dishes, and watch your delivery rider zoom to your doorstep.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('customer_restaurants') }}" class="btn btn-primary">Browse All Restaurants</a>
+      <a href="{{ url_for('order_history') }}" class="btn btn-outline">View Past Orders</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-stat-card hover-lift">
+      <span class="stat-emoji">🛵</span>
+      <div>
+        <strong>30 Min Avg</strong>
+        <p class="muted small">Live bike tracking on every order</p>
+      </div>
+    </div>
+    <div class="hero-stat-card hover-lift">
+      <span class="stat-emoji">💵</span>
+      <div>
+        <strong>Cash on Delivery</strong>
+        <p class="muted small">Pay only when hot food arrives</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if active_order %}
+<section class="live-order-strip hover-lift">
+  <div>
+    <span class="status-pill status-{{ active_order['status']|lower|replace(' ', '-') }}">
+      {{ active_order['status'] }}
+    </span>
+    <strong>Order #{{ active_order['id'] }}</strong> from {{ active_order['restaurant_name'] }}
+    <span class="muted">• ₹{{ "%.2f"|format(active_order['total_amount']) }}</span>
+  </div>
+  <a href="{{ url_for('track_order', order_id=active_order['id']) }}" class="btn btn-primary btn-sm">
+    Track Delivery Rider →
+  </a>
+</section>
+{% endif %}
+
+<section class="section-block">
+  <div class="section-header">
+    <div>
+      <h2>Featured Restaurants</h2>
+      <p class="muted">Handpicked kitchens ready to cook your next meal</p>
+    </div>
+    <a href="{{ url_for('customer_restaurants') }}" class="link-arrow">See all →</a>
+  </div>
+
+  <div class="card-grid restaurant-grid">
+    {% for r in restaurants %}
+      <article class="card restaurant-card hover-lift {% if not r['is_open'] %}is-closed{% endif %}">
+        <div class="card-img-wrap">
+          <img
+            src="{{ r['image_url'] }}"
+            alt="{{ r['name'] }}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/600x400/ff6b35/ffffff?text={{ r['name']|urlencode }}'"
+          />
+          <span class="rating-badge">★ {{ "%.1f"|format(r['rating']) }}</span>
+          {% if not r['is_open'] %}
+            <span class="closed-overlay">Currently Closed</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <h3>{{ r['name'] }}</h3>
+            <span class="time-chip">{{ r['delivery_time'] }}</span>
+          </div>
+          <p class="cuisine-label">{{ r['cuisine'] }}</p>
+          <p class="muted small card-desc">{{ r['description'] }}</p>
+          <a href="{{ url_for('restaurant_menu', restaurant_id=r['id']) }}" class="btn btn-primary btn-block">
+            View Menu
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-header">
+    <div>
+      <h2>Popular Dishes Right Now</h2>
+      <p class="muted">Customer favorites available for immediate order</p>
+    </div>
+  </div>
+
+  <div class="card-grid food-grid">
+    {% for food in popular_foods %}
+      <article class="card food-card hover-lift">
+        <div class="card-img-wrap">
+          <img
+            src="{{ food['image_url'] }}"
+            alt="{{ food['name'] }}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/600x400/2b2d42/ffffff?text={{ food['name']|urlencode }}'"
+          />
+          <span class="diet-badge {{ 'veg' if food['is_veg'] else 'non-veg' }}">
+            {{ 'VEG' if food['is_veg'] else 'NON-VEG' }}
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="restaurant-mini">{{ food['restaurant_name'] }} • {{ food['category'] }}</p>
+          <h3>{{ food['name'] }}</h3>
+          <p class="muted small card-desc">{{ food['description'] }}</p>
+          <div class="food-footer">
+            <span class="price-tag">₹{{ "%.2f"|format(food['price']) }}</span>
+            <form method="POST" action="{{ url_for('add_to_cart', food_id=food['id']) }}" class="inline-add-form">
+              <input type="hidden" name="quantity" value="1" />
+              <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Add Restaurant — FoodieGo Admin{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card wide hover-lift">
+    <h1>Add New Restaurant</h1>
+    <form method="POST" action="{{ url_for('add_restaurant') }}" enctype="multipart/form-data" class="form-grid">
+      <div class="form-group">
+        <label for="name">Restaurant Name *</label>
+        <input type="text" id="name" name="name" placeholder="e.g., Golden Dragon Wok" required />
+      </div>
+
+      <div class="form-group">
+        <label for="cuisine">Cuisine Type *</label>
+        <input type="text" id="cuisine" name="cuisine" placeholder="e.g., Chinese & Thai" required />
+      </div>
+
+      <div class="form-group">
+        <label for="delivery_time">Estimated Delivery Time</label>
+        <input type="text" id="delivery_time" name="delivery_time" value="25-35 min" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea id="description" name="description" rows="3" placeholder="Short overview of specialties" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="image_file">Upload Restaurant Banner Image</label>
+        <input type="file" id="image_file" name="image_file" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label for="image_url">Or Image URL / Static Path</label>
+        <input type="text" id="image_url" name="image_url" placeholder="/static/images/restaurants/spice-route.jpg" />
+      </div>
+
+      <div class="form-group checkbox-row">
+        <input type="checkbox" id="is_open" name="is_open" value="1" checked />
+        <label for="is_open">Restaurant is currently Open for orders</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Restaurant</button>
+        <a href="{{ url_for('admin_restaurants') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

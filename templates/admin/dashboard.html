@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Foodie Admin Dashboard — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Admin Dashboard 👨‍💼</h1>
+    <p class="muted">Welcome to Foodie Management System — manage kitchens, menus, and live orders.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('add_restaurant') }}" class="btn btn-outline btn-sm">+ Add Restaurant</a>
+    <a href="{{ url_for('add_food') }}" class="btn btn-primary btn-sm">+ Add Food Item</a>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-box hover-lift">
+    <span class="muted small">Customers 👥</span>
+    <h2>{{ stats['users'] }}</h2>
+    <span class="muted small">Registered customers</span>
+  </div>
+
+  <div class="stat-box hover-lift">
+    <span class="muted small">Restaurants 🍽️</span>
+    <h2>{{ stats['restaurants'] }}</h2>
+    <a href="{{ url_for('admin_restaurants') }}" class="link-arrow small">Manage Restaurants →</a>
+  </div>
+
+  <div class="stat-box hover-lift">
+    <span class="muted small">Food Items 🍕</span>
+    <h2>{{ stats['foods'] }}</h2>
+    <a href="{{ url_for('admin_foods') }}" class="link-arrow small">Manage Foods →</a>
+  </div>
+
+  <div class="stat-box hover-lift">
+    <span class="muted small">Total Orders 📦</span>
+    <h2>{{ stats['orders'] }}</h2>
+    <a href="{{ url_for('admin_orders') }}" class="link-arrow small">View All Orders →</a>
+  </div>
+
+  <div class="stat-box hover-lift">
+    <span class="muted small">Active COD Revenue 💵</span>
+    <h2>₹{{ "%.2f"|format(stats['revenue']) }}</h2>
+    <span class="muted small">Excludes cancelled orders</span>
+  </div>
+</div>
+
+<section class="section-block">
+  <div class="section-header">
+    <h2>Recent Customer Orders</h2>
+    <a href="{{ url_for('admin_orders') }}" class="link-arrow">All Orders →</a>
+  </div>
+
+  {% if recent_orders %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Restaurant</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Quick Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+            <tr>
+              <td><strong>#{{ o['id'] }}</strong></td>
+              <td>{{ o['customer_name'] }}<br /><span class="muted small">{{ o['phone'] }}</span></td>
+              <td>{{ o['restaurant_name'] }}</td>
+              <td><strong>₹{{ "%.2f"|format(o['total_amount']) }}</strong></td>
+              <td>
+                <span class="status-pill status-{{ o['status']|lower|replace(' ', '-') }}">
+                  {{ o['status'] }}
+                </span>
+              </td>
+              <td>
+                <form method="POST" action="{{ url_for('update_order_status', order_id=o['id']) }}" class="inline-status-form">
+                  <select name="status" aria-label="Status for order {{ o['id'] }}">
+                    {% for st in valid_statuses %}
+                      <option value="{{ st }}" {% if o['status'] == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No orders placed yet</h3>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

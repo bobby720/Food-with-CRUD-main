@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Search{% if q %}: {{ q }}{% endif %} — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Search Results{% if q %} for "{{ q }}"{% endif %}</h1>
+    <p class="muted">Find dishes by name, category, or restaurant.</p>
+  </div>
+</section>
+
+{% if not q %}
+  <div class="empty-state">
+    <h3>Type a dish or restaurant name in the search bar above</h3>
+    <p class="muted">Try searching for "Biryani", "Pizza", "Ramen", or "Burger".</p>
+  </div>
+{% else %}
+  {% if restaurants %}
+    <section class="section-block">
+      <h2>Matching Restaurants ({{ restaurants|length }})</h2>
+      <div class="card-grid restaurant-grid">
+        {% for r in restaurants %}
+          <article class="card restaurant-card hover-lift">
+            <div class="card-img-wrap">
+              <img
+                src="{{ r['image_url'] }}"
+                alt="{{ r['name'] }}"
+                onerror="this.src='https://placehold.co/600x400/ff6b35/ffffff?text={{ r['name']|urlencode }}'"
+              />
+              <span class="rating-badge">★ {{ "%.1f"|format(r['rating']) }}</span>
+            </div>
+            <div class="card-body">
+              <h3>{{ r['name'] }}</h3>
+              <p class="cuisine-label">{{ r['cuisine'] }} • {{ r['delivery_time'] }}</p>
+              <p class="muted small card-desc">{{ r['description'] }}</p>
+              <a href="{{ url_for('restaurant_menu', restaurant_id=r['id']) }}" class="btn btn-primary btn-block">
+                View Menu
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if foods %}
+    <section class="section-block">
+      <h2>Matching Food Items ({{ foods|length }})</h2>
+      <div class="card-grid food-grid">
+        {% for food in foods %}
+          <article class="card food-card hover-lift">
+            <div class="card-img-wrap">
+              <img
+                src="{{ food['image_url'] }}"
+                alt="{{ food['name'] }}"
+                onerror="this.src='https://placehold.co/600x400/2b2d42/ffffff?text={{ food['name']|urlencode }}'"
+              />
+              <span class="diet-badge {{ 'veg' if food['is_veg'] else 'non-veg' }}">
+                {{ 'VEG' if food['is_veg'] else 'NON-VEG' }}
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="restaurant-mini">{{ food['restaurant_name'] }} • {{ food['category'] }}</p>
+              <h3>{{ food['name'] }}</h3>
+              <p class="muted small card-desc">{{ food['description'] }}</p>
+              <div class="food-footer">
+                <span class="price-tag">₹{{ "%.2f"|format(food['price']) }}</span>
+                {% if food['is_available'] and food['restaurant_open'] %}
+                  <form method="POST" action="{{ url_for('add_to_cart', food_id=food['id']) }}" class="inline-add-form">
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+                  </form>
+                {% else %}
+                  <span class="unavailable-label">Unavailable</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if not restaurants and not foods %}
+    <div class="empty-state">
+      <h3>No matching restaurants or dishes found for "{{ q }}"</h3>
+      <a href="{{ url_for('customer_restaurants') }}" class="btn btn-primary">Explore All Restaurants</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

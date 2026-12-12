@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant['name'] }} Menu — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="restaurant-hero hover-lift">
+  <img
+    src="{{ restaurant['image_url'] }}"
+    alt="{{ restaurant['name'] }}"
+    class="restaurant-hero-img"
+    onerror="this.src='https://placehold.co/800x400/ff6b35/ffffff?text={{ restaurant['name']|urlencode }}'"
+  />
+  <div class="restaurant-hero-info">
+    <div class="hero-badges">
+      <span class="rating-badge inline">★ {{ "%.1f"|format(restaurant['rating']) }}</span>
+      <span class="time-chip">{{ restaurant['delivery_time'] }}</span>
+      {% if restaurant['is_open'] %}
+        <span class="status-pill status-delivered">Open Now</span>
+      {% else %}
+        <span class="status-pill status-cancelled">Closed</span>
+      {% endif %}
+    </div>
+    <h1>{{ restaurant['name'] }}</h1>
+    <p class="cuisine-label">{{ restaurant['cuisine'] }}</p>
+    <p class="muted">{{ restaurant['description'] }}</p>
+  </div>
+</section>
+
+<div class="section-header">
+  <h2>Menu Items ({{ foods|length }})</h2>
+  {% if cart_count > 0 %}
+    <a href="{{ url_for('view_cart') }}" class="btn btn-primary btn-sm">
+      Go to Cart ({{ cart_count }} items) →
+    </a>
+  {% endif %}
+</div>
+
+{% if foods %}
+  <div class="card-grid food-grid">
+    {% for food in foods %}
+      {% set in_cart_qty = cart_qty_map.get(food['id'], 0) %}
+      <article class="card food-card hover-lift {% if not food['is_available'] or not restaurant['is_open'] %}item-unavailable{% endif %}">
+        <div class="card-img-wrap">
+          <img
+            src="{{ food['image_url'] }}"
+            alt="{{ food['name'] }}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/600x400/2b2d42/ffffff?text={{ food['name']|urlencode }}'"
+          />
+          <span class="diet-badge {{ 'veg' if food['is_veg'] else 'non-veg' }}">
+            {{ 'VEG' if food['is_veg'] else 'NON-VEG' }}
+          </span>
+          <span class="category-chip">{{ food['category'] }}</span>
+        </div>
+
+        <div class="card-body">
+          <h3>{{ food['name'] }}</h3>
+          <p class="muted small card-desc">{{ food['description'] }}</p>
+
+          {% if in_cart_qty > 0 %}
+            <p class="in-cart-note">✓ {{ in_cart_qty }} already in your cart</p>
+          {% endif %}
+
+          <div class="food-footer">
+            <span class="price-tag">₹{{ "%.2f"|format(food['price']) }}</span>
+
+            {% if food['is_available'] and restaurant['is_open'] %}
+              <form method="POST" action="{{ url_for('add_to_cart', food_id=food['id']) }}" class="add-qty-form">
+                <input
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  max="20"
+                  class="qty-input"
+                  aria-label="Quantity for {{ food['name'] }}"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+              </form>
+            {% else %}
+              <span class="unavailable-label">Unavailable</span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h3>No dishes listed for this restaurant yet.</h3>
+    <a href="{{ url_for('customer_restaurants') }}" class="btn btn-outline">Back to Restaurants</a>
+  </div>
+{% endif %}
+{% endblock %}

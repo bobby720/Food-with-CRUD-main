@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card hover-lift">
+    <h1>Welcome Back</h1>
+    <p class="muted">Sign in with your existing account to order food or manage the store.</p>
+
+    <form method="POST" action="{{ url_for('login') }}" class="form-grid">
+      {% if request.args.get('next') %}
+        <input type="hidden" name="next" value="{{ request.args.get('next') }}" />
+      {% endif %}
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+
+    <div class="demo-box">
+      <p class="demo-title">Seeded Demo Accounts (Optional)</p>
+      <p class="muted small"><strong>Customer:</strong> riya@foodie.local / User@123</p>
+      <p class="muted small"><strong>Admin:</strong> admin@foodie.local / Admin@123</p>
+    </div>
+
+    <p class="auth-footer-text">
+      New to FoodieGo? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

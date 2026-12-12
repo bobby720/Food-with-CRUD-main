@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Order Placed #{{ order['id'] }} — FoodieGo{% endblock %}
+
+{% block content %}
+<section class="success-hero hover-lift">
+  <div class="success-badge">✓ Order Confirmed</div>
+  <h1>Thank you! Order #{{ order['id'] }} is on its way</h1>
+  <p class="muted">
+    Your order from <strong>{{ order['restaurant_name'] }}</strong> has been placed via
+    <strong>{{ order['payment_method'] }}</strong>.
+  </p>
+
+  <!-- Immediate Bike Delivery Rider Animation Preview -->
+  <div class="delivery-track-box" data-status="{{ order['status'] }}">
+    <div class="track-endpoints">
+      <span>🏪 {{ order['restaurant_name'] }}</span>
+      <span>🏠 Your Doorstep</span>
+    </div>
+    <div class="road-lane">
+      <div class="road-progress" id="road-progress"></div>
+      <div class="bike-rider" id="bike-rider" title="Delivery Rider">
+        <span class="rider-emoji">🛵</span>
+        <span class="rider-tag">{{ order['status'] }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-actions center">
+    <a href="{{ url_for('track_order', order_id=order['id']) }}" class="btn btn-primary">
+      Open Live Delivery Tracker
+    </a>
+    <a href="{{ url_for('order_history') }}" class="btn btn-outline">
+      View Order History
+    </a>
+  </div>
+</section>
+
+<section class="summary-card order-receipt hover-lift">
+  <h2>Ordered Items (Exact Food Snapshots)</h2>
+  <div class="mini-item-list">
+    {% for item in order_items %}
+      <div class="mini-item-row">
+        <img
+          src="{{ item['food_image'] }}"
+          alt="{{ item['food_name'] }}"
+          class="mini-thumb"
+          onerror="this.src='https://placehold.co/80x80/ff6b35/ffffff?text=Food'"
+        />
+        <div class="mini-item-info">
+          <strong>{{ item['food_name'] }}</strong>
+          <span class="muted small">{{ item['quantity'] }} × ₹{{ "%.2f"|format(item['unit_price']) }}</span>
+        </div>
+        <strong>₹{{ "%.2f"|format(item['subtotal']) }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+  <hr />
+  <div class="summary-line">
+    <span>Delivery Address</span>
+    <span>{{ order['delivery_address'] }} ({{ order['phone'] }})</span>
+  </div>
+  <div class="summary-line total">
+    <span>Total Amount (COD)</span>
+    <span>₹{{ "%.2f"|format(order['total_amount']) }}</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/delivery.js') }}"></script>
+{% endblock %}

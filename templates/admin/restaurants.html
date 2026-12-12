@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage Restaurants — FoodieGo Admin{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Manage Restaurants</h1>
+    <p class="muted">Add, edit, or remove partner kitchens.</p>
+  </div>
+  <a href="{{ url_for('add_restaurant') }}" class="btn btn-primary">+ Add Restaurant</a>
+</section>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Restaurant</th>
+        <th>Cuisine</th>
+        <th>Delivery Time</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in restaurants %}
+        <tr>
+          <td>
+            <img
+              src="{{ r['image_url'] }}"
+              alt="{{ r['name'] }}"
+              class="table-thumb"
+              onerror="this.src='https://placehold.co/100x70/ff6b35/ffffff?text=Rest'"
+            />
+          </td>
+          <td>
+            <strong>{{ r['name'] }}</strong>
+            <p class="muted small">{{ r['description'] }}</p>
+          </td>
+          <td>{{ r['cuisine'] }}</td>
+          <td>{{ r['delivery_time'] }}</td>
+          <td>
+            {% if r['is_open'] %}
+              <span class="status-pill status-delivered">Open</span>
+            {% else %}
+              <span class="status-pill status-cancelled">Closed</span>
+            {% endif %}
+          </td>
+          <td class="action-cell">
+            <a href="{{ url_for('edit_restaurant', restaurant_id=r['id']) }}" class="btn btn-outline btn-sm">Edit</a>
+            <form
+              method="POST"
+              action="{{ url_for('delete_restaurant', restaurant_id=r['id']) }}"
+              onsubmit="return confirm('Delete {{ r['name'] }} and all its food items?');"
+            >
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
